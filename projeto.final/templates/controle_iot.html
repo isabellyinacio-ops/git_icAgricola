@@ -1,0 +1,824 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Controle IoT | IC Agrícola</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='controle_iot.css') }}">
+
+</head>
+
+<body>
+
+    {% include "partials/notificacoes.html" %}
+
+    <!-- BOTÃO MENU MOBILE -->
+    <button class="botao-menu" id="botaoMenu">☰</button>
+
+    <!-- MENU LATERAL -->
+    <aside class="menu-lateral" id="menuLateral">
+
+        <div class="logo-menu">
+
+            <img src="{{ url_for('static', filename='ICBRANCO.png') }}"
+                 alt="Logo IC Agrícola">
+
+            <h2>IC Agrícola</h2>
+
+        </div>
+
+        <nav class="links-menu">
+
+            <a href="{{ url_for('dashboard') }}" class="link-menu">
+                <span>▣</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('produtos') }}" class="link-menu">
+                <span>▤</span>
+                Produtos
+            </a>
+
+            <a href="{{ url_for('categorias') }}" class="link-menu">
+                <span>▥</span>
+                Categorias
+            </a>
+
+            <a href="{{ url_for('entrada') }}" class="link-menu">
+                <span>↙</span>
+                Entrada
+            </a>
+
+            <a href="{{ url_for('saida') }}" class="link-menu">
+                <span>↗</span>
+                Saída
+            </a>
+
+            <a href="{{ url_for('movimentacao') }}" class="link-menu">
+                <span>↔</span>
+                Movimentações
+            </a>
+
+            <a href="{{ url_for('controle_iot') }}" class="link-menu ativo">
+                <span>⌁</span>
+                Controle IoT
+            </a>
+
+            <a href="{{ url_for('notificacoes') }}" class="link-menu">
+                <span>🕭</span>
+                Notificações
+            </a>
+
+            <a href="{{ url_for('fornecedores') }}" class="link-menu">
+                <span>▧</span>
+                Fornecedores
+            </a>
+
+            <a href="{{ url_for('relatorios') }}" class="link-menu">
+                <span>✉</span>
+                Relatórios
+            </a>
+
+        </nav>
+
+        <!-- PERFIL -->
+        <div class="perfil-menu">
+
+            <button class="botao-perfil" id="botaoPerfil">
+
+                <div class="avatar-perfil">
+                    {{ (session.get('usuario') or 'U')[0]|upper }}
+                </div>
+
+                <div class="dados-perfil">
+
+                    <strong>{{ session.get('usuario', 'Usuário') }}</strong>
+
+                    <small>Meu perfil</small>
+
+                </div>
+
+                <span class="seta-perfil">⌃</span>
+
+            </button>
+
+            <div class="opcoes-perfil" id="opcoesPerfil">
+
+                <a href="{{ url_for('perfil') }}" class="opcao-perfil">
+                    <span>👤</span>
+                    Editar perfil
+                </a>
+
+                <button type="button"
+                        class="opcao-perfil"
+                        id="botaoAcessibilidade">
+
+                    <span>⚙</span>
+                    Acessibilidade
+
+                </button>
+
+                <a href="{{ url_for('logout') }}"
+                   class="opcao-perfil sair">
+
+                    <span>↪</span>
+                    Sair
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="conteudo-principal">
+
+        <!-- CABEÇALHO -->
+        <header class="cabecalho">
+
+            <div>
+
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+
+                    {% if mensagens %}
+
+                        {% for tipo, mensagem in mensagens %}
+
+                            <div class="mensagem-flash">
+                                {{ mensagem }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% endif %}
+
+                {% endwith %}
+
+                <p class="texto-pequeno">Automação do estoque</p>
+
+                <h1>Controle IoT</h1>
+
+                <p class="subtitulo">
+                    Realize movimentações automaticamente utilizando
+                    o sensor ultrassônico ESP32.
+                </p>
+
+            </div>
+
+            <div class="iot-status" id="statusConexao">
+
+                <span class="status-indicator"></span>
+
+                <span id="textoStatus">Aguardando ESP32</span>
+
+            </div>
+
+        </header>
+
+
+        <!-- CARDS INFORMATIVOS -->
+        <section class="iot-cards">
+
+            <div class="iot-info-card">
+
+                <div class="iot-info-icon">
+                    <span>⌁</span>
+                </div>
+
+                <div>
+                    <p>Dispositivo</p>
+                    <h3>ESP32</h3>
+                </div>
+
+            </div>
+
+            <div class="iot-info-card">
+
+                <div class="iot-info-icon">
+                    <span>◉</span>
+                </div>
+
+                <div>
+                    <p>Sensor utilizado</p>
+                    <h3>HC-SR04</h3>
+                </div>
+
+            </div>
+
+            <div class="iot-info-card">
+
+                <div class="iot-info-icon">
+                    <span>↔</span>
+                </div>
+
+                <div>
+                    <p>Unidades por detecção</p>
+                    <h3>1 unidade</h3>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="iot-card">
+
+            <div class="iot-card-header">
+                <div class="iot-icon">🔐</div>
+
+                <div>
+                    <h2>Identificação do dispositivo</h2>
+                    <p>Token de autenticação do ESP32.</p>
+                </div>
+            </div>
+
+            <p style="word-break: break-all;">
+                <strong>Token:</strong>
+                <code id="tokenIot">{{ token_iot }}</code>
+            </p>
+
+            <button type="button"
+                    onclick="copiarToken()"
+                    class="botao-iniciar">
+                Copiar token
+            </button>
+
+        </section>
+
+        <!-- CONFIGURAÇÃO -->
+        <section class="iot-card">
+
+            <div class="iot-card-header">
+
+                <div class="iot-icon">
+                    ⌁
+                </div>
+
+                <div>
+
+                    <h2>Configurar movimentação</h2>
+
+                    <p>
+                        Escolha o produto e o tipo de movimentação
+                        que será monitorada.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form id="formularioIot">
+
+                <!-- PRODUTO -->
+                <div class="campo-iot">
+
+                    <label for="produto">
+                        Produto
+                    </label>
+
+                    <select name="produto"
+                            id="produto"
+                            required>
+
+                        <option value="">
+                            Selecione um produto
+                        </option>
+
+                        {% for produto in produtos %}
+
+                            <option value="{{ produto.id }}"
+                                    data-quantidade="{{ produto.quantidade }}">
+
+                                {{ produto.nome }}
+                                — Estoque: {{ produto.quantidade }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <small>
+                        Selecione o produto que será movimentado.
+                    </small>
+
+                </div>
+
+
+                <!-- TIPO -->
+                <div class="campo-iot">
+
+                    <label>
+                        Tipo de movimentação
+                    </label>
+
+                    <div class="opcoes-movimentacao">
+
+                        <label class="opcao-movimentacao entrada">
+
+                            <input type="radio"
+                                   name="tipo"
+                                   value="entrada"
+                                   required>
+
+                            <span class="icone-movimentacao">
+                                ↓
+                            </span>
+
+                            <span>
+                                <strong>Entrada</strong>
+                                <small>Adicionar ao estoque</small>
+                            </span>
+
+                        </label>
+
+
+                        <label class="opcao-movimentacao saida">
+
+                            <input type="radio"
+                                   name="tipo"
+                                   value="saida"
+                                   required>
+
+                            <span class="icone-movimentacao">
+                                ↑
+                            </span>
+
+                            <span>
+                                <strong>Saída</strong>
+                                <small>Retirar do estoque</small>
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMAÇÃO DO SENSOR -->
+                <div class="informacao-sensor">
+
+                    <div class="sensor-icone">
+                        ◉
+                    </div>
+
+                    <div>
+
+                        <h3>Sensor ultrassônico HC-SR04</h3>
+
+                        <p>
+                            Cada passagem detectada pelo sensor
+                            representará uma unidade de entrada ou saída.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BOTÕES -->
+                <div class="botoes-iot">
+
+                    <button type="submit"
+                            class="botao-iniciar"
+                            id="botaoIniciar">
+
+                        ▶ Iniciar monitoramento
+
+                    </button>
+
+                    <button type="button"
+                            class="botao-parar"
+                            id="botaoParar"
+                            disabled>
+
+                        ■ Parar monitoramento
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- MONITORAMENTO -->
+        <section class="iot-card">
+
+            <div class="iot-card-header">
+
+                <div class="iot-icon">
+                    ◉
+                </div>
+
+                <div>
+
+                    <h2>Monitoramento do sensor</h2>
+
+                    <p>
+                        Acompanhe o funcionamento do dispositivo
+                        e as unidades detectadas.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="area-monitoramento" id="areaMonitoramento">
+
+                <div class="icone-monitoramento" id="iconeMonitoramento">
+                    ◉
+                </div>
+
+                <h3 id="tituloMonitoramento">
+                    Aguardando configuração
+                </h3>
+
+                <p id="descricaoMonitoramento">
+                    Selecione um produto e o tipo de movimentação
+                    para iniciar.
+                </p>
+
+            </div>
+
+
+            <!-- CONTADORES -->
+            <div class="contadores-iot">
+
+                <div class="contador-item">
+
+                    <span>Unidades detectadas</span>
+
+                    <strong id="contadorDetectadas">0</strong>
+
+                </div>
+
+                <div class="contador-item">
+
+                    <span>Produto selecionado</span>
+
+                    <strong id="produtoSelecionado">Nenhum</strong>
+
+                </div>
+
+                <div class="contador-item">
+
+                    <span>Movimentação</span>
+
+                    <strong id="tipoSelecionado">Não iniciada</strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTÓRICO DA SESSÃO -->
+        <section class="iot-card">
+
+            <div class="iot-card-header">
+
+                <div class="iot-icon">
+                    ↔
+                </div>
+
+                <div>
+
+                    <h2>Detecções desta sessão</h2>
+
+                    <p>
+                        Acompanhe as passagens registradas durante
+                        o monitoramento.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="tabela-iot">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Produto</th>
+                            <th>Movimentação</th>
+                            <th>Quantidade</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="historicoIot">
+
+                        <tr id="historicoVazio">
+
+                            <td colspan="3">
+                                Nenhuma detecção realizada nesta sessão.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MODAL DE ACESSIBILIDADE -->
+    <div class="modal-acessibilidade" id="modalAcessibilidade">
+
+        <div class="conteudo-acessibilidade">
+
+            <button class="fechar-acessibilidade"
+                    id="fecharAcessibilidade">
+                ×
+            </button>
+
+            <h2>Acessibilidade</h2>
+
+            <p>Personalize a visualização do sistema.</p>
+
+            <div class="opcoes-acessibilidade">
+
+                <button id="aumentarFonte">
+                    A+ Aumentar fonte
+                </button>
+
+                <button id="diminuirFonte">
+                    A− Diminuir fonte
+                </button>
+
+                <button id="alternarContraste">
+                    ◐ Alto contraste
+                </button>
+
+                <button id="destacarLinks">
+                    🔗 Destacar links
+                </button>
+
+                <button id="restaurarAcessibilidade">
+                    ↺ Restaurar padrão
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        function copiarToken() {
+            const token = document.getElementById("tokenIot").textContent;
+
+            navigator.clipboard.writeText(token)
+                .then(() => alert("Token copiado!"))
+                .catch(() => alert("Não foi possível copiar o token."));
+        }
+
+        // MENU LATERAL
+
+        const botaoMenu = document.getElementById("botaoMenu");
+        const menuLateral = document.getElementById("menuLateral");
+
+        botaoMenu.addEventListener("click", function () {
+            menuLateral.classList.toggle("aberto");
+        });
+
+
+        // MENU DO PERFIL
+
+        const botaoPerfil = document.getElementById("botaoPerfil");
+        const opcoesPerfil = document.getElementById("opcoesPerfil");
+
+        botaoPerfil.addEventListener("click", function () {
+            opcoesPerfil.classList.toggle("aberto");
+        });
+
+
+        // ACESSIBILIDADE
+
+        const botaoAcessibilidade =
+            document.getElementById("botaoAcessibilidade");
+
+        const modalAcessibilidade =
+            document.getElementById("modalAcessibilidade");
+
+        const fecharAcessibilidade =
+            document.getElementById("fecharAcessibilidade");
+
+        botaoAcessibilidade.addEventListener("click", function () {
+            modalAcessibilidade.classList.add("aberto");
+        });
+
+        fecharAcessibilidade.addEventListener("click", function () {
+            modalAcessibilidade.classList.remove("aberto");
+        });
+
+        document.getElementById("aumentarFonte")
+            .addEventListener("click", function () {
+                document.body.classList.add("fonte-grande");
+            });
+
+        document.getElementById("diminuirFonte")
+            .addEventListener("click", function () {
+                document.body.classList.remove("fonte-grande");
+            });
+
+        document.getElementById("alternarContraste")
+            .addEventListener("click", function () {
+                document.body.classList.toggle("alto-contraste");
+            });
+
+        document.getElementById("destacarLinks")
+            .addEventListener("click", function () {
+                document.body.classList.toggle("links-destacados");
+            });
+
+        document.getElementById("restaurarAcessibilidade")
+            .addEventListener("click", function () {
+                document.body.classList.remove(
+                    "fonte-grande",
+                    "alto-contraste",
+                    "links-destacados"
+                );
+            });
+
+
+        // ELEMENTOS DA TELA IOT
+
+        const formularioIot =
+            document.getElementById("formularioIot");
+
+        const produto = document.getElementById("produto");
+
+        const botaoIniciar =
+            document.getElementById("botaoIniciar");
+
+        const botaoParar =
+            document.getElementById("botaoParar");
+
+        const contadorDetectadas =
+            document.getElementById("contadorDetectadas");
+
+        const produtoSelecionado =
+            document.getElementById("produtoSelecionado");
+
+        const tipoSelecionado =
+            document.getElementById("tipoSelecionado");
+
+        const tituloMonitoramento =
+            document.getElementById("tituloMonitoramento");
+
+        const descricaoMonitoramento =
+            document.getElementById("descricaoMonitoramento");
+
+        const historicoIot =
+            document.getElementById("historicoIot");
+
+
+        // ESTADO VISUAL INICIAL
+
+        let monitoramentoAtivo = false;
+        let totalDetectadas = 0;
+
+
+        // INICIAR MONITORAMENTO
+
+        formularioIot.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const produtoEscolhido =
+                produto.options[produto.selectedIndex];
+
+            const tipo = document.querySelector(
+                'input[name="tipo"]:checked'
+            );
+
+            if (!produto.value || !tipo) {
+                alert("Selecione um produto e o tipo de movimentação.");
+                return;
+            }
+
+            botaoIniciar.disabled = true;
+
+            try {
+
+                const resposta = await fetch("/iot/iniciar", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        produto: produto.value,
+                        tipo: tipo.value
+                    })
+                });
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(resultado.mensagem);
+                }
+
+                monitoramentoAtivo = true;
+                totalDetectadas = 0;
+
+                contadorDetectadas.textContent = "0";
+
+                produtoSelecionado.textContent =
+                    produtoEscolhido.text.split(" — ")[0].trim();
+
+                tipoSelecionado.textContent =
+                    tipo.value === "entrada" ? "Entrada" : "Saída";
+
+                tituloMonitoramento.textContent =
+                    "Monitoramento iniciado";
+
+                descricaoMonitoramento.textContent =
+                    "Configuração enviada. Aguardando comunicação com o ESP32.";
+
+                botaoParar.disabled = false;
+
+                alert(resultado.mensagem);
+
+            } catch (erro) {
+
+                alert(erro.message || "Erro ao iniciar monitoramento.");
+
+                botaoIniciar.disabled = false;
+
+            }
+
+        });
+
+
+        // PARAR MONITORAMENTO
+
+        botaoParar.addEventListener("click", async function () {
+
+            botaoParar.disabled = true;
+
+            try {
+
+                const resposta = await fetch("/iot/parar", {
+                    method: "POST"
+                });
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(resultado.mensagem);
+                }
+
+                monitoramentoAtivo = false;
+
+                tituloMonitoramento.textContent =
+                    "Monitoramento pausado";
+
+                descricaoMonitoramento.textContent =
+                    "O dispositivo não está autorizado a registrar novas detecções.";
+
+                botaoIniciar.disabled = false;
+
+                alert(resultado.mensagem);
+
+            } catch (erro) {
+
+                alert(erro.message || "Erro ao parar monitoramento.");
+
+                botaoParar.disabled = false;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

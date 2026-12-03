@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar Fornecedor | IC Agrícola</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='editar_fornecedor.css') }}">
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+</head>
+
+<body>
+
+    <!-- BOTÃO DO MENU MOBILE -->
+    <button class="botao-menu" id="botaoMenu" type="button">☰</button>
+
+    <!-- MENU LATERAL -->
+    <aside class="menu-lateral" id="menuLateral">
+
+        <div class="logo-menu">
+            <img src="{{ url_for('static', filename='ICBRANCO.png') }}"
+                 alt="Logo IC Agrícola">
+            <h2>IC Agrícola</h2>
+        </div>
+
+        <nav class="links-menu">
+
+            <a href="{{ url_for('dashboard') }}" class="link-menu">
+                <span>▣</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('produtos') }}" class="link-menu">
+                <span>▤</span> Produtos
+            </a>
+
+            <a href="{{ url_for('categorias') }}" class="link-menu">
+                <span>▥</span> Categorias
+            </a>
+
+            <a href="{{ url_for('entrada') }}" class="link-menu">
+                <span>↙</span> Entrada
+            </a>
+
+            <a href="{{ url_for('saida') }}" class="link-menu">
+                <span>↗</span> Saída
+            </a>
+
+            <a href="{{ url_for('movimentacao') }}" class="link-menu">
+                <span>↔</span> Movimentações
+            </a>
+
+            <a href="{{ url_for('controle_iot') }}" class="link-menu">
+                <span>⌁</span>
+                Controle IoT
+            </a>
+
+            <a href="{{ url_for('notificacoes') }}" class="link-menu">
+                <span>♧</span> Notificações
+            </a>
+
+            <a href="{{ url_for('fornecedores') }}" class="link-menu ativo">
+                <span>▧</span> Fornecedores
+            </a>
+
+        </nav>
+
+        <div class="perfil-menu">
+
+            <button class="botao-perfil" id="botaoPerfil" type="button">
+
+                <div class="avatar-perfil">
+                    {{ (session.get('usuario') or 'U')[0]|upper }}
+                </div>
+
+                <div class="dados-perfil">
+                    <strong>{{ session.get('usuario', 'Usuário') }}</strong>
+                    <small>Meu perfil</small>
+                </div>
+
+                <span class="seta-perfil">⌃</span>
+
+            </button>
+
+            <div class="opcoes-perfil" id="opcoesPerfil">
+
+                <a href="{{ url_for('perfil') }}" class="opcao-perfil">
+                    <span>👤</span> Editar perfil
+                </a>
+
+                <button type="button"
+                        class="opcao-perfil"
+                        id="botaoAcessibilidade">
+                    <span>⚙</span> Acessibilidade
+                </button>
+
+                <a href="{{ url_for('logout') }}" class="opcao-perfil sair">
+                    <span>↪</span> Sair
+                </a>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="conteudo-principal pagina-fornecedor">
+
+        <a href="{{ url_for('fornecedores') }}" class="voltar-fornecedor">
+            ← Voltar para fornecedores
+        </a>
+
+        <header class="cabecalho cabecalho-formulario">
+            <div>
+                <span class="texto-pequeno">GESTÃO DE COMPRAS</span>
+                <h1>Editar fornecedor</h1>
+                <p class="subtitulo">
+                    Atualize os dados da empresa e os produtos que ela oferece.
+                </p>
+            </div>
+        </header>
+
+        <!-- MENSAGENS -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem mensagem-{{ categoria }}">
+                        {{ mensagem }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST"
+              action="{{ url_for('editar_fornecedor', id=fornecedor.id) }}"
+              class="formulario-fornecedor">
+
+            <!-- DADOS PRINCIPAIS -->
+            <section class="secao-formulario">
+
+                <div class="titulo-secao-formulario">
+                    <div class="icone-secao">▤</div>
+                    <div>
+                        <h2>Dados do fornecedor</h2>
+                        <p>Informações principais para identificação.</p>
+                    </div>
+                </div>
+
+                <div class="grade-campos-fornecedor">
+
+                    <div class="campo-fornecedor campo-largo">
+                        <label for="nome">
+                            Nome do fornecedor <span class="obrigatorio">*</span>
+                        </label>
+                        <input type="text"
+                               id="nome"
+                               name="nome"
+                               maxlength="150"
+                               value="{{ fornecedor.nome }}"
+                               placeholder="Digite o nome da empresa"
+                               required>
+                    </div>
+
+                    <div class="campo-fornecedor">
+                        <label for="cnpj">CNPJ</label>
+                        <input type="text"
+                               id="cnpj"
+                               name="cnpj"
+                               maxlength="18"
+                               value="{{ fornecedor.cnpj or '' }}"
+                               placeholder="00.000.000/0000-00">
+                    </div>
+
+                    <div class="campo-fornecedor">
+                        <label for="responsavel">Responsável</label>
+                        <input type="text"
+                               id="responsavel"
+                               name="responsavel"
+                               value="{{ fornecedor.responsavel or '' }}"
+                               placeholder="Nome do responsável">
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CONTATO -->
+            <section class="secao-formulario">
+
+                <div class="titulo-secao-formulario">
+                    <div class="icone-secao">☎</div>
+                    <div>
+                        <h2>Informações de contato</h2>
+                        <p>Dados para comunicação com o fornecedor.</p>
+                    </div>
+                </div>
+
+                <div class="grade-campos-fornecedor">
+
+                    <div class="campo-fornecedor">
+                        <label for="telefone">Telefone</label>
+                        <input type="tel"
+                               id="telefone"
+                               name="telefone"
+                               maxlength="20"
+                               value="{{ fornecedor.telefone or '' }}"
+                               placeholder="(00) 00000-0000">
+                    </div>
+
+                    <div class="campo-fornecedor">
+                        <label for="email">E-mail</label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               maxlength="150"
+                               value="{{ fornecedor.email or '' }}"
+                               placeholder="exemplo@email.com">
+                    </div>
+
+                    <div class="campo-fornecedor campo-largo">
+                        <label for="endereco">Endereço</label>
+                        <input type="text"
+                               id="endereco"
+                               name="endereco"
+                               value="{{ fornecedor.endereco or '' }}"
+                               placeholder="Rua, número, bairro, cidade e estado">
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PRODUTOS OFERECIDOS -->
+            <section class="secao-formulario">
+
+                <div class="titulo-secao-formulario">
+                    <div class="icone-secao">▦</div>
+                    <div>
+                        <h2>Produtos oferecidos</h2>
+                        <p>
+                            Marque os produtos comercializados por este fornecedor
+                            e atualize os preços e prazos.
+                        </p>
+                    </div>
+                </div>
+
+                {% if produtos %}
+
+                    <div class="lista-produtos-fornecedor">
+
+                        {% for produto in produtos %}
+
+                            {% set vinculo = vinculos.get(produto.id) %}
+
+                            <div class="produto-fornecedor">
+
+                                <div class="selecao-produto">
+
+                                    <input type="checkbox"
+                                           id="produto_{{ produto.id }}"
+                                           name="produtos"
+                                           value="{{ produto.id }}"
+                                           class="checkbox-produto"
+                                           {% if vinculo %}checked{% endif %}>
+
+                                    <label for="produto_{{ produto.id }}">
+                                        {{ produto.nome }}
+                                    </label>
+
+                                </div>
+
+                                <div class="campos-produto-fornecedor">
+
+                                    <div class="campo-fornecedor">
+                                        <label for="preco_{{ produto.id }}">
+                                            Preço unitário (R$)
+                                        </label>
+
+                                        <input type="number"
+                                               id="preco_{{ produto.id }}"
+                                               name="preco_{{ produto.id }}"
+                                               min="0"
+                                               step="0.01"
+                                               placeholder="0,00"
+                                               value="{{ vinculo.preco if vinculo else '' }}"
+                                               {% if not vinculo %}disabled{% endif %}>
+                                    </div>
+
+                                    <div class="campo-fornecedor">
+                                        <label for="prazo_{{ produto.id }}">
+                                            Prazo de entrega (dias)
+                                        </label>
+
+                                        <input type="number"
+                                               id="prazo_{{ produto.id }}"
+                                               name="prazo_{{ produto.id }}"
+                                               min="0"
+                                               step="1"
+                                               placeholder="Ex.: 5"
+                                               value="{{ vinculo.prazo_entrega_dias if vinculo and vinculo.prazo_entrega_dias is not none else '' }}"
+                                               {% if not vinculo %}disabled{% endif %}>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="aviso-sem-produtos">
+                        <strong>Nenhum produto cadastrado.</strong>
+                        <p>
+                            Cadastre produtos no estoque antes de vinculá-los
+                            a este fornecedor.
+                        </p>
+                        <a href="{{ url_for('produtos') }}">
+                            Ir para produtos
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <!-- OBSERVAÇÕES -->
+            <section class="secao-formulario">
+
+                <div class="titulo-secao-formulario">
+                    <div class="icone-secao">☰</div>
+                    <div>
+                        <h2>Informações adicionais</h2>
+                        <p>Registre detalhes importantes sobre o fornecedor.</p>
+                    </div>
+                </div>
+
+                <div class="campo-fornecedor">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes"
+                              name="observacoes"
+                              rows="4"
+                              placeholder="Ex.: condições de pagamento, tipos de produtos fornecidos, horários de atendimento...">{{ fornecedor.observacoes or '' }}</textarea>
+                </div>
+
+            </section>
+
+            <!-- BOTÕES -->
+            <div class="botoes-formulario-fornecedor">
+
+                <a href="{{ url_for('fornecedores') }}"
+                   class="botao-cancelar-fornecedor">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="botao-salvar-fornecedor">
+                    Salvar alterações
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <!-- MODAL DE ACESSIBILIDADE -->
+    <div class="modal-acessibilidade" id="modalAcessibilidade">
+        <div class="conteudo-acessibilidade">
+            <button type="button"
+                    class="fechar-acessibilidade"
+                    id="fecharAcessibilidade">×</button>
+
+            <h2>Acessibilidade</h2>
+            <p>Personalize a visualização do sistema.</p>
+
+            <div class="opcoes-acessibilidade">
+                <button type="button" id="aumentarFonte">Aumentar fonte</button>
+                <button type="button" id="diminuirFonte">Diminuir fonte</button>
+                <button type="button" id="alternarContraste">Alto contraste</button>
+                <button type="button" id="destacarLinks">Destacar links</button>
+                <button type="button" id="restaurarAcessibilidade">Restaurar padrão</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MENU MOBILE
+        const botaoMenu = document.getElementById("botaoMenu");
+        const menuLateral = document.getElementById("menuLateral");
+
+        if (botaoMenu && menuLateral) {
+            botaoMenu.addEventListener("click", () => {
+                menuLateral.classList.toggle("aberto");
+            });
+        }
+
+        // MENU DO PERFIL
+        const botaoPerfil = document.getElementById("botaoPerfil");
+        const opcoesPerfil = document.getElementById("opcoesPerfil");
+
+        if (botaoPerfil && opcoesPerfil) {
+            botaoPerfil.addEventListener("click", () => {
+                opcoesPerfil.classList.toggle("aberto");
+            });
+        }
+
+        // ACESSIBILIDADE
+        const modal = document.getElementById("modalAcessibilidade");
+        const abrirAcessibilidade = document.getElementById("botaoAcessibilidade");
+        const fecharAcessibilidade = document.getElementById("fecharAcessibilidade");
+
+        if (abrirAcessibilidade && modal) {
+            abrirAcessibilidade.addEventListener("click", () => {
+                modal.classList.add("aberto");
+            });
+        }
+
+        if (fecharAcessibilidade && modal) {
+            fecharAcessibilidade.addEventListener("click", () => {
+                modal.classList.remove("aberto");
+            });
+        }
+
+        if (modal) {
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) {
+                    modal.classList.remove("aberto");
+                }
+            });
+        }
+
+        document.getElementById("aumentarFonte")?.addEventListener("click", () => {
+            document.body.classList.add("fonte-grande");
+        });
+
+        document.getElementById("diminuirFonte")?.addEventListener("click", () => {
+            document.body.classList.remove("fonte-grande");
+        });
+
+        document.getElementById("alternarContraste")?.addEventListener("click", () => {
+            document.body.classList.toggle("alto-contraste");
+        });
+
+        document.getElementById("destacarLinks")?.addEventListener("click", () => {
+            document.body.classList.toggle("links-destacados");
+        });
+
+        document.getElementById("restaurarAcessibilidade")?.addEventListener("click", () => {
+            document.body.classList.remove(
+                "fonte-grande",
+                "alto-contraste",
+                "links-destacados"
+            );
+        });
+
+        // ATIVAR PREÇO E PRAZO SOMENTE QUANDO O PRODUTO ESTIVER SELECIONADO
+        document.querySelectorAll(".checkbox-produto").forEach((checkbox) => {
+            checkbox.addEventListener("change", () => {
+                const id = checkbox.value;
+                const preco = document.getElementById(`preco_${id}`);
+                const prazo = document.getElementById(`prazo_${id}`);
+
+                preco.disabled = !checkbox.checked;
+                prazo.disabled = !checkbox.checked;
+
+                if (!checkbox.checked) {
+                    preco.value = "";
+                    prazo.value = "";
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

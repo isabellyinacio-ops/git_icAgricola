@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | IC Agrícola</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='login.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- LADO ESQUERDO -->
+        <section class="left">
+
+            <div class="marca">
+                <div class="marca-icone">IC</div>
+
+                <span>INVENTORY CONTROL<br>AGRÍCOLA</span>
+            </div>
+
+            <div class="left-content">
+
+                <span class="subtitulo">CONTROLE E ORGANIZAÇÃO</span>
+
+                <h1>BEM-VINDO(A)!</h1>
+
+                <h2>Seu estoque agrícola sob controle.</h2>
+
+                <p>
+                    Gerencie seus produtos, acompanhe movimentações
+                    e tenha mais praticidade no controle do seu estoque.
+                </p>
+
+                <div class="destaque">
+                    <span class="destaque-icone">✓</span>
+                    <span>Organização e praticidade para o seu dia a dia.</span>
+                </div>
+
+            </div>
+
+            <div class="left-footer">
+                Inventory Control Agrícola © 2026
+            </div>
+
+        </section>
+
+        <!-- LADO DIREITO -->
+        <section class="right">
+
+            <div class="form-container">
+
+                <div class="form-cabecalho">
+
+                    <span class="form-subtitulo">ACESSO AO SISTEMA</span>
+
+                    <h2>Faça seu login</h2>
+
+                    <p>
+                        Informe seus dados para acessar sua conta.
+                    </p>
+
+                </div>
+
+                <!-- MENSAGENS DO FLASK -->
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        {% for categoria, mensagem in mensagens %}
+                            <div class="mensagem mensagem-{{ categoria }}">
+                                {{ mensagem }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% if erro %}
+                    <div class="mensagem mensagem-erro">
+                        {{ erro }}
+                    </div>
+                {% endif %}
+
+                <form action="{{ url_for('logar') }}" method="POST">
+
+                    <div class="campo">
+
+                        <label for="email">E-mail</label>
+
+                        <div class="input-box">
+                            <span class="icone">✉</span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Digite seu e-mail"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="senha">Senha</label>
+
+                        <div class="input-box">
+                            <span class="icone">🔒︎</span>
+
+                            <input
+                                type="password"
+                                id="senha"
+                                name="senha"
+                                placeholder="Digite sua senha"
+                                autocomplete="current-password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <!-- RECUPERAÇÃO DE SENHA -->
+                    <div class="forgot-password">
+
+                        <a href="{{ url_for('esqueci_senha') }}">
+                            Esqueceu sua senha?
+                        </a>
+
+                    </div>
+
+                    <button type="submit" class="btn">
+                        ENTRAR
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="bottom">
+
+                    <p>Ainda não possui uma conta?</p>
+
+                    <a href="{{ url_for('cadastro') }}">
+                        Criar minha conta
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

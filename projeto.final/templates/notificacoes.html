@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Notificações | IC Agrícola</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <style>
+
+        /* ========================================
+           NOTIFICAÇÕES
+        ======================================== */
+
+        .area-notificacoes {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(13, 77, 44, 0.06);
+        }
+
+
+        .cabecalho-notificacoes {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+
+        .cabecalho-notificacoes h1 {
+            color: #0d4d2c;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+
+        .cabecalho-notificacoes .subtitulo {
+            color: #789080;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+
+        .contador-total-notificacoes {
+            background: #dff3e6;
+            padding: 13px 18px;
+            border-radius: 12px;
+            color: #557361;
+            font-size: 13px;
+            box-shadow: 0 4px 15px rgba(13, 77, 44, 0.06);
+        }
+
+
+        /* ========================================
+           CABEÇALHO DA LISTA
+        ======================================== */
+
+        .cabecalho-lista-notificacoes {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+
+        .cabecalho-lista-notificacoes h2 {
+            color: #0d4d2c;
+            font-size: 21px;
+        }
+
+
+        .cabecalho-lista-notificacoes p {
+            color: #819587;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+
+        .botao-voltar {
+            background: #0d4d2c;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            padding: 11px 17px;
+            font-size: 13px;
+            transition: 0.25s;
+        }
+
+
+        .botao-voltar:hover {
+            background: #146c43;
+        }
+
+
+        /* ========================================
+           LISTA
+        ======================================== */
+
+        .lista-notificacoes {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+
+        /* ========================================
+           ITEM
+        ======================================== */
+
+        .item-notificacao {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            padding: 17px 18px;
+
+            border-bottom: 1px solid #edf2ee;
+
+            transition: 0.2s;
+        }
+
+
+        .item-notificacao:hover {
+            background: #f7faf8;
+            border-radius: 12px;
+        }
+
+
+        /* ========================================
+           ÍCONE
+        ======================================== */
+
+        .icone-notificacao {
+            width: 48px;
+            height: 48px;
+
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            font-size: 20px;
+        }
+
+
+        .icone-notificacao.entrada {
+            background: #dff3e6;
+            color: #0d4d2c;
+        }
+
+
+        .icone-notificacao.saida {
+            background: #e2edff;
+            color: #3269bd;
+        }
+
+
+        .icone-notificacao.estoque {
+            background: #ffe1e1;
+            color: #b72d2d;
+        }
+
+
+        /* ========================================
+           TEXTO
+        ======================================== */
+
+        .texto-notificacao {
+            flex: 1;
+            min-width: 0;
+        }
+
+
+        .texto-notificacao h3 {
+            color: #234332;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+
+        .texto-notificacao p {
+            color: #7a9383;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+
+        .texto-notificacao strong {
+            color: #405b49;
+        }
+
+
+        .texto-notificacao small {
+            display: block;
+            color: #9aaa9f;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+
+        /* ========================================
+           QUANTIDADE
+        ======================================== */
+
+        .quantidade-notificacao {
+            background: #e8f3ec;
+            color: #0d4d2c;
+
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+            font-weight: 600;
+
+            white-space: nowrap;
+        }
+
+
+        /* ========================================
+           NENHUMA NOTIFICAÇÃO
+        ======================================== */
+
+        .sem-notificacoes {
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+
+        .icone-vazio {
+            width: 55px;
+            height: 55px;
+
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #e8f3ec;
+
+            border-radius: 50%;
+
+            font-size: 23px;
+        }
+
+
+        .sem-notificacoes h3 {
+            color: #365442;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+
+        .sem-notificacoes p {
+            color: #8ba091;
+            font-size: 13px;
+        }
+
+
+        /* ========================================
+           RESPONSIVIDADE
+        ======================================== */
+
+        @media (max-width: 800px) {
+
+            .cabecalho-notificacoes {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+
+            .cabecalho-lista-notificacoes {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+
+            .quantidade-notificacao {
+                display: none;
+            }
+
+
+            .area-notificacoes {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ========================================
+         NOTIFICAÇÃO DO TOPO
+    ======================================== -->
+
+    {% include "partials/notificacoes.html" %}
+
+
+    <!-- ========================================
+         BOTÃO MENU CELULAR
+    ======================================== -->
+
+    <button class="botao-menu" id="botaoMenu">
+        ☰
+    </button>
+
+
+    <!-- ========================================
+         MENU LATERAL
+    ======================================== -->
+
+    <aside class="menu-lateral" id="menuLateral">
+
+
+        <!-- LOGO -->
+
+        <div class="logo-menu">
+
+            <img src="{{ url_for('static', filename='ICBRANCO.png') }}"
+                 alt="Logo IC Agrícola">
+
+            <h2>
+                IC Agrícola
+            </h2>
+
+        </div>
+
+
+        <!-- LINKS -->
+
+        <nav class="links-menu">
+
+
+            <a href="{{ url_for('dashboard') }}"
+               class="link-menu">
+
+                <span>▣</span>
+
+                Dashboard
+
+            </a>
+
+
+            <a href="{{ url_for('produtos') }}"
+               class="link-menu">
+                <span>▤</span>
+                Produtos
+            </a>
+
+            <a href="{{ url_for('categorias') }}" class="link-menu">
+                <span>▥</span>
+                Categorias
+            </a>
+
+
+            <a href="{{ url_for('entrada') }}"
+               class="link-menu">
+                <span>↙</span>
+                Entrada
+            </a>
+
+
+            <a href="{{ url_for('saida') }}"
+               class="link-menu">
+                <span>↗</span>
+                Saída
+            </a>
+
+
+            <a href="{{ url_for('movimentacao') }}"
+               class="link-menu">
+                <span>↔</span>
+                Movimentações
+            </a>
+
+            <a href="{{ url_for('controle_iot') }}" class="link-menu">
+                <span>⌁</span>
+                Controle IoT
+            </a>
+
+            <a href="{{ url_for('notificacoes') }}"
+               class="link-menu ativo">
+                <span>🕭</span>
+                Notificações
+            </a>
+
+            <a href="{{ url_for('fornecedores') }}" class="link-menu">
+                <span>▧</span>
+                Fornecedores
+            </a>
+
+            <a href="{{ url_for('relatorios') }}" class="link-menu ativo">
+                <span>✉</span>
+                Relatórios
+            </a>
+        </nav>
+
+
+        <!-- ========================================
+             PERFIL
+        ======================================== -->
+
+        <div class="perfil-menu">
+
+
+            <button class="botao-perfil"
+                    id="botaoPerfil">
+
+                <div class="avatar-perfil">
+
+                    {{ (session.get('usuario') or 'U')[0]|upper }}
+
+                </div>
+
+
+                <div class="dados-perfil">
+
+                    <strong>
+                        {{ session.get('usuario', 'Usuário') }}
+                    </strong>
+
+                    <small>
+                        Meu perfil
+                    </small>
+
+                </div>
+
+
+                <span class="seta-perfil">
+                    ⌃
+                </span>
+
+            </button>
+
+
+            <!-- OPÇÕES -->
+
+            <div class="opcoes-perfil"
+                 id="opcoesPerfil">
+
+
+                <a href="{{ url_for('perfil') }}"
+                   class="opcao-perfil">
+
+                    <span>👤</span>
+
+                    Editar perfil
+
+                </a>
+
+
+                <button type="button"
+                        class="opcao-perfil"
+                        id="botaoAcessibilidade">
+
+                    <span>⚙</span>
+
+                    Acessibilidade
+
+                </button>
+
+
+                <a href="{{ url_for('logout') }}"
+                   class="opcao-perfil sair">
+
+                    <span>↪</span>
+
+                    Sair
+
+                </a>
+
+
+            </div>
+
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- ========================================
+         CONTEÚDO
+    ======================================== -->
+
+    <main class="conteudo-principal">
+
+
+        <!-- ========================================
+             CABEÇALHO
+        ======================================== -->
+
+        <header class="cabecalho-notificacoes">
+
+
+            <div>
+
+                <p class="texto-pequeno">
+                    CENTRAL DE AVISOS
+                </p>
+
+
+                <h1>
+                    Notificações
+                </h1>
+
+
+                <p class="subtitulo">
+                    Acompanhe as movimentações e avisos do seu estoque.
+                </p>
+
+            </div>
+
+
+            <div class="contador-total-notificacoes">
+
+
+                {{ contador_notificacoes }}
+
+                notificações
+
+            </div>
+
+
+        </header>
+
+
+        <!-- ========================================
+             ÁREA DAS NOTIFICAÇÕES
+        ======================================== -->
+
+        <section class="area-notificacoes">
+
+
+            <div class="cabecalho-lista-notificacoes">
+
+
+                <div>
+
+                    <h2>
+                        Avisos recentes
+                    </h2>
+
+                    <p>
+                        Aqui estão as últimas movimentações e alertas do estoque.
+                    </p>
+
+                </div>
+
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="botao-voltar">
+
+                    ← Voltar
+
+                </a>
+
+
+            </div>
+
+
+            <!-- ========================================
+                 NOTIFICAÇÕES
+            ======================================== -->
+
+            {% if notificacoes_recentes %}
+
+
+                <div class="lista-notificacoes">
+
+
+                    {% for notificacao in notificacoes_recentes %}
+
+
+                        <div class="item-notificacao">
+
+
+                            <!-- ÍCONE -->
+
+                            {% if notificacao.tipo == 'Entrada' %}
+
+
+                                <span class="icone-notificacao entrada">
+                                    ↙
+                                </span>
+
+
+                            {% elif notificacao.tipo == 'Saída' %}
+
+
+                                <span class="icone-notificacao saida">
+                                    ↗
+                                </span>
+
+
+                            {% else %}
+
+
+                                <span class="icone-notificacao estoque">
+                                    !
+                                </span>
+
+
+                            {% endif %}
+
+
+                            <!-- TEXTO -->
+
+                            <div class="texto-notificacao">
+
+
+                                <h3>
+
+                                    {{ notificacao.tipo }}
+
+                                </h3>
+
+
+                                <p>
+
+                                    Produto:
+
+                                    <strong>
+                                        {{ notificacao.nome }}
+                                    </strong>
+
+                                </p>
+
+
+                                {% if notificacao.quantidade is not none %}
+
+                                    <p>
+
+                                        Quantidade:
+
+                                        {{ notificacao.quantidade }}
+
+                                    </p>
+
+                                {% endif %}
+
+
+                                <small>
+
+                                    {{ notificacao.data }}
+
+                                </small>
+
+
+                            </div>
+
+
+                            <!-- QUANTIDADE -->
+
+                            {% if notificacao.quantidade is not none %}
+
+                                <span class="quantidade-notificacao">
+
+                                    {{ notificacao.quantidade }}
+                                    unidade(s)
+
+                                </span>
+
+                            {% endif %}
+
+
+                        </div>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <!-- SEM NOTIFICAÇÕES -->
+
+                <div class="sem-notificacoes">
+
+
+                    <div class="icone-vazio">
+                        🕭
+                    </div>
+
+
+                    <h3>
+                        Nenhuma notificação
+                    </h3>
+
+
+                    <p>
+                        Não existem avisos ou movimentações recentes.
+                    </p>
+
+
+                </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+    </main>
+
+
+    <!-- ========================================
+         MODAL DE ACESSIBILIDADE
+    ======================================== -->
+
+    <div class="modal-acessibilidade"
+         id="modalAcessibilidade">
+
+
+        <div class="conteudo-acessibilidade">
+
+
+            <button class="fechar-acessibilidade"
+                    id="fecharAcessibilidade">
+
+                ×
+
+            </button>
+
+
+            <h2>
+                Acessibilidade
+            </h2>
+
+
+            <p>
+                Personalize a visualização do sistema.
+            </p>
+
+
+            <div class="opcoes-acessibilidade">
+
+
+                <button id="aumentarFonte">
+                    A+ Aumentar fonte
+                </button>
+
+
+                <button id="diminuirFonte">
+                    A− Diminuir fonte
+                </button>
+
+
+                <button id="alternarContraste">
+                    ◐ Alto contraste
+                </button>
+
+
+                <button id="destacarLinks">
+                    🔗 Destacar links
+                </button>
+
+
+                <button id="restaurarAcessibilidade">
+                    ↺ Restaurar padrão
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ========================================
+         JAVASCRIPT
+    ======================================== -->
+
+    <script>
+
+
+        /* MENU */
+
+        const botaoMenu =
+            document.getElementById("botaoMenu");
+
+        const menuLateral =
+            document.getElementById("menuLateral");
+
+
+        botaoMenu.addEventListener("click", function () {
+
+            menuLateral.classList.toggle("aberto");
+
+        });
+
+
+        /* PERFIL */
+
+        const botaoPerfil =
+            document.getElementById("botaoPerfil");
+
+        const opcoesPerfil =
+            document.getElementById("opcoesPerfil");
+
+
+        botaoPerfil.addEventListener("click", function () {
+
+            opcoesPerfil.classList.toggle("aberto");
+
+        });
+
+
+        /* ACESSIBILIDADE */
+
+        const botaoAcessibilidade =
+            document.getElementById("botaoAcessibilidade");
+
+        const modalAcessibilidade =
+            document.getElementById("modalAcessibilidade");
+
+        const fecharAcessibilidade =
+            document.getElementById("fecharAcessibilidade");
+
+
+        botaoAcessibilidade.addEventListener("click", function () {
+
+            modalAcessibilidade.classList.add("aberto");
+
+            opcoesPerfil.classList.remove("aberto");
+
+        });
+
+
+        fecharAcessibilidade.addEventListener("click", function () {
+
+            modalAcessibilidade.classList.remove("aberto");
+
+        });
+
+
+        /* AUMENTAR FONTE */
+
+        document.getElementById("aumentarFonte")
+            .addEventListener("click", function () {
+
+                document.body.classList.add("fonte-grande");
+
+            });
+
+
+        /* DIMINUIR FONTE */
+
+        document.getElementById("diminuirFonte")
+            .addEventListener("click", function () {
+
+                document.body.classList.remove("fonte-grande");
+
+            });
+
+
+        /* CONTRASTE */
+
+        document.getElementById("alternarContraste")
+            .addEventListener("click", function () {
+
+                document.body.classList.toggle("alto-contraste");
+
+            });
+
+
+        /* DESTACAR LINKS */
+
+        document.getElementById("destacarLinks")
+            .addEventListener("click", function () {
+
+                document.body.classList.toggle("links-destacados");
+
+            });
+
+
+        /* RESTAURAR */
+
+        document.getElementById("restaurarAcessibilidade")
+            .addEventListener("click", function () {
+
+                document.body.classList.remove(
+                    "fonte-grande",
+                    "alto-contraste",
+                    "links-destacados"
+                );
+
+            });
+
+
+    </script>
+
+
+</body>
+
+</html>

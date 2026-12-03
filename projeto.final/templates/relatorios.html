@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Relatórios | IC Agrícola</title>
+
+    <!-- Mantém o padrão visual do dashboard -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='relatorios.css') }}">
+</head>
+
+<body>
+
+    {% include "partials/notificacoes.html" %}
+
+    <!-- MENU LATERAL -->
+    <button class="botao-menu" id="botaoMenu">☰</button>
+
+    <aside class="menu-lateral" id="menuLateral">
+
+        <div class="logo-menu">
+            <img src="{{ url_for('static', filename='ICBRANCO.png') }}"
+                 alt="Logo IC Agrícola">
+
+            <h2>IC Agrícola</h2>
+        </div>
+
+        <nav class="links-menu">
+
+            <a href="{{ url_for('dashboard') }}" class="link-menu">
+                <span>▣</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('produtos') }}" class="link-menu">
+                <span>▤</span>
+                Produtos
+            </a>
+
+            <a href="{{ url_for('categorias') }}" class="link-menu">
+                <span>▥</span>
+                Categorias
+            </a>
+
+            <a href="{{ url_for('entrada') }}" class="link-menu">
+                <span>↙</span>
+                Entrada
+            </a>
+
+            <a href="{{ url_for('saida') }}" class="link-menu">
+                <span>↗</span>
+                Saída
+            </a>
+
+            <a href="{{ url_for('movimentacao') }}" class="link-menu">
+                <span>↔</span>
+                Movimentações
+            </a>
+
+            <a href="{{ url_for('controle_iot') }}" class="link-menu">
+                <span>⌁</span>
+                Controle IoT
+            </a>
+
+            <a href="{{ url_for('notificacoes') }}" class="link-menu">
+                <span>♧</span>
+                Notificações
+            </a>
+
+            <a href="{{ url_for('fornecedores') }}" class="link-menu">
+                <span>▧</span>
+                Fornecedores
+            </a>
+
+            <a href="{{ url_for('relatorios') }}" class="link-menu ativo">
+                <span>✉</span>
+                Relatórios
+            </a>
+
+        </nav>
+
+        <!-- PERFIL -->
+        <div class="perfil-menu">
+
+            <button class="botao-perfil" id="botaoPerfil">
+
+                <div class="avatar-perfil">
+                    {{ (session.get('usuario') or 'U')[0]|upper }}
+                </div>
+
+                <div class="dados-perfil">
+                    <strong>{{ session.get('usuario', 'Usuário') }}</strong>
+                    <small>Meu perfil</small>
+                </div>
+
+                <span class="seta-perfil">⌃</span>
+
+            </button>
+
+            <div class="opcoes-perfil" id="opcoesPerfil">
+
+                <a href="{{ url_for('perfil') }}" class="opcao-perfil">
+                    <span>👤</span>
+                    Editar perfil
+                </a>
+
+                <button type="button"
+                        class="opcao-perfil"
+                        id="botaoAcessibilidade">
+                    <span>⚙</span>
+                    Acessibilidade
+                </button>
+
+                <a href="{{ url_for('logout') }}"
+                   class="opcao-perfil sair">
+                    <span>↪</span>
+                    Sair
+                </a>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="conteudo-principal pagina-relatorios">
+
+        <header class="cabecalho">
+
+            <div>
+                <p class="texto-pequeno">Controle e acompanhamento</p>
+
+                <h1>Relatórios</h1>
+
+                <p class="subtitulo">
+                    Consulte os dados do estoque e acompanhe as movimentações.
+                </p>
+            </div>
+
+            <div class="data-atual">
+                {{ data_atual }}
+            </div>
+
+        </header>
+
+        <!-- INDICADORES -->
+        <section class="cards-relatorios">
+
+            <div class="card-relatorio">
+                <div class="icone-relatorio verde">▤</div>
+
+                <div>
+                    <p>Registros encontrados</p>
+                    <h2>{{ total_registros }}</h2>
+                </div>
+            </div>
+
+            <div class="card-relatorio">
+                <div class="icone-relatorio azul">▦</div>
+
+                <div>
+                    <p>Quantidade total</p>
+                    <h2>{{ total_quantidade }}</h2>
+                </div>
+            </div>
+
+            <div class="card-relatorio">
+                <div class="icone-relatorio amarelo">R$</div>
+
+                <div>
+                    <p>Valor total em estoque</p>
+                    <h2>R$ {{ "%.2f"|format(valor_total or 0) }}</h2>
+                </div>
+            </div>
+
+            <div class="card-relatorio">
+                <div class="icone-relatorio vermelho">!</div>
+
+                <div>
+                    <p>Produtos com estoque baixo</p>
+                    <h2>{{ produtos_estoque_baixo }}</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ÁREA DE FILTROS -->
+        <section class="area-conteudo">
+
+            <div class="cabecalho-secao">
+
+                <div>
+                    <h2>Gerar relatório</h2>
+
+                    <p>
+                        Escolha o tipo de relatório e aplique os filtros desejados.
+                    </p>
+                </div>
+
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for('relatorios') }}"
+                  class="formulario-relatorio">
+
+                <div class="grade-filtros-relatorio">
+
+                    <!-- TIPO -->
+                    <div class="campo-relatorio">
+                        <label for="tipo">Tipo de relatório</label>
+
+                        <select name="tipo" id="tipo">
+                            <option value="estoque"
+                                {% if filtros.tipo == 'estoque' %}selected{% endif %}>
+                                Estoque atual
+                            </option>
+
+                            <option value="entradas"
+                                {% if filtros.tipo == 'entradas' %}selected{% endif %}>
+                                Entradas
+                            </option>
+
+                            <option value="saidas"
+                                {% if filtros.tipo == 'saidas' %}selected{% endif %}>
+                                Saídas
+                            </option>
+
+                            <option value="movimentacoes"
+                                {% if filtros.tipo == 'movimentacoes' %}selected{% endif %}>
+                                Todas as movimentações
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- PRODUTO -->
+                    <div class="campo-relatorio">
+                        <label for="produto_id">Produto</label>
+
+                        <select name="produto_id" id="produto_id">
+                            <option value="">Todos os produtos</option>
+
+                            {% for produto in produtos %}
+                                <option value="{{ produto.id }}"
+                                    {% if filtros.produto_id|string == produto.id|string %}selected{% endif %}>
+                                    {{ produto.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- CATEGORIA -->
+                    <div class="campo-relatorio">
+                        <label for="categoria_id">Categoria</label>
+
+                        <select name="categoria_id" id="categoria_id">
+                            <option value="">Todas as categorias</option>
+
+                            {% for categoria in categorias %}
+                                <option value="{{ categoria.id }}"
+                                    {% if filtros.categoria_id|string == categoria.id|string %}selected{% endif %}>
+                                    {{ categoria.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- DATA INICIAL -->
+                    <div class="campo-relatorio">
+                        <label for="data_inicio">Data inicial</label>
+
+                        <input type="date"
+                               name="data_inicio"
+                               id="data_inicio"
+                               value="{{ filtros.data_inicio }}">
+                    </div>
+
+                    <!-- DATA FINAL -->
+                    <div class="campo-relatorio">
+                        <label for="data_fim">Data final</label>
+
+                        <input type="date"
+                               name="data_fim"
+                               id="data_fim"
+                               value="{{ filtros.data_fim }}">
+                    </div>
+
+                </div>
+
+                <div class="acoes-relatorio">
+
+                    <a href="{{ url_for('relatorios') }}"
+                       class="botao-limpar-relatorio">
+                        Limpar filtros
+                    </a>
+
+                    <button type="submit" class="botao-aplicar-relatorio">
+                        <span>⌕</span>
+                        Aplicar filtros
+                    </button>
+
+                    <button type="submit"
+                            formaction="{{ url_for('gerar_relatorio_pdf') }}"
+                            class="botao-pdf">
+                        <span>↓</span>
+                        Gerar PDF
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- RESULTADOS -->
+        <section class="area-conteudo area-resultados">
+
+            <div class="cabecalho-secao">
+
+                <div>
+                    <h2>
+                        {% if filtros.tipo == 'estoque' %}
+                            Estoque atual
+                        {% elif filtros.tipo == 'entradas' %}
+                            Relatório de entradas
+                        {% elif filtros.tipo == 'saidas' %}
+                            Relatório de saídas
+                        {% else %}
+                            Histórico de movimentações
+                        {% endif %}
+                    </h2>
+
+                    <p>
+                        Confira os registros de acordo com os filtros selecionados.
+                    </p>
+                </div>
+
+                <span class="contador-registros">
+                    {{ total_registros }} registros
+                </span>
+
+            </div>
+
+            <div class="tabela-container">
+
+                <table class="tabela-relatorios">
+
+                    <thead>
+                        <tr>
+
+                            {% if filtros.tipo == 'estoque' %}
+
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Quantidade</th>
+                                <th>Preço unitário</th>
+                                <th>Valor total</th>
+                                <th>Status</th>
+
+                            {% else %}
+
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Data</th>
+
+                            {% endif %}
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in dados %}
+
+                            <tr>
+
+                                {% if filtros.tipo == 'estoque' %}
+
+                                    <td class="nome-produto">
+                                        {{ item.nome }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.categoria_nome or 'Sem categoria' }}
+                                    </td>
+
+                                    <td>{{ item.quantidade }}</td>
+
+                                    <td>
+                                        R$ {{ "%.2f"|format(item.preco_unitario or 0) }}
+                                    </td>
+
+                                    <td>
+                                        R$ {{ "%.2f"|format(item.valor_total or 0) }}
+                                    </td>
+
+                                    <td>
+                                        {% if item.quantidade <= 10 %}
+                                            <span class="status-relatorio baixo">
+                                                Estoque baixo
+                                            </span>
+                                        {% else %}
+                                            <span class="status-relatorio normal">
+                                                Normal
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                {% else %}
+
+                                    <td class="nome-produto">
+                                        {{ item.produto }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.categoria_nome or 'Sem categoria' }}
+                                    </td>
+
+                                    <td>
+                                        {% if item.tipo == 'Entrada' %}
+                                            <span class="tipo-movimentacao entrada">
+                                                Entrada
+                                            </span>
+                                        {% else %}
+                                            <span class="tipo-movimentacao saida">
+                                                Saída
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ item.quantidade }}</td>
+
+                                    <td>
+                                        {% if item.data %}
+                                            {{ item.data.strftime('%d/%m/%Y %H:%M') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+
+                                {% endif %}
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="6" class="sem-registros">
+                                    <span>▤</span>
+
+                                    <strong>Nenhum registro encontrado.</strong>
+
+                                    <small>
+                                        Tente alterar os filtros para encontrar resultados.
+                                    </small>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MODAL DE ACESSIBILIDADE -->
+    <div class="modal-acessibilidade" id="modalAcessibilidade">
+
+        <div class="conteudo-acessibilidade">
+
+            <button class="fechar-acessibilidade"
+                    id="fecharAcessibilidade">
+                ×
+            </button>
+
+            <h2>Acessibilidade</h2>
+
+            <p>Personalize a visualização do sistema.</p>
+
+            <div class="opcoes-acessibilidade">
+
+                <button id="aumentarFonte">
+                    A+ Aumentar fonte
+                </button>
+
+                <button id="diminuirFonte">
+                    A− Diminuir fonte
+                </button>
+
+                <button id="alternarContraste">
+                    ◐ Alto contraste
+                </button>
+
+                <button id="destacarLinks">
+                    🔗 Destacar links
+                </button>
+
+                <button id="restaurarAcessibilidade">
+                    ↺ Restaurar padrão
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // MENU LATERAL
+        const botaoMenu = document.getElementById("botaoMenu");
+        const menuLateral = document.getElementById("menuLateral");
+
+        botaoMenu.addEventListener("click", function () {
+            menuLateral.classList.toggle("aberto");
+        });
+
+
+        // MENU DO PERFIL
+        const botaoPerfil = document.getElementById("botaoPerfil");
+        const opcoesPerfil = document.getElementById("opcoesPerfil");
+
+        botaoPerfil.addEventListener("click", function () {
+            opcoesPerfil.classList.toggle("aberto");
+        });
+
+
+        // ACESSIBILIDADE
+        const botaoAcessibilidade =
+            document.getElementById("botaoAcessibilidade");
+
+        const modalAcessibilidade =
+            document.getElementById("modalAcessibilidade");
+
+        const fecharAcessibilidade =
+            document.getElementById("fecharAcessibilidade");
+
+        botaoAcessibilidade.addEventListener("click", function () {
+            modalAcessibilidade.classList.add("aberto");
+        });
+
+        fecharAcessibilidade.addEventListener("click", function () {
+            modalAcessibilidade.classList.remove("aberto");
+        });
+
+        document.getElementById("aumentarFonte")
+            .addEventListener("click", function () {
+                document.body.classList.add("fonte-grande");
+            });
+
+        document.getElementById("diminuirFonte")
+            .addEventListener("click", function () {
+                document.body.classList.remove("fonte-grande");
+            });
+
+        document.getElementById("alternarContraste")
+            .addEventListener("click", function () {
+                document.body.classList.toggle("alto-contraste");
+            });
+
+        document.getElementById("destacarLinks")
+            .addEventListener("click", function () {
+                document.body.classList.toggle("links-destacados");
+            });
+
+        document.getElementById("restaurarAcessibilidade")
+            .addEventListener("click", function () {
+                document.body.classList.remove(
+                    "fonte-grande",
+                    "alto-contraste",
+                    "links-destacados"
+                );
+            });
+
+
+        // MOSTRAR DATAS APENAS PARA RELATÓRIOS DE MOVIMENTAÇÃO
+        const tipoRelatorio = document.getElementById("tipo");
+        const camposData = [
+            document.getElementById("data_inicio"),
+            document.getElementById("data_fim")
+        ];
+
+        function atualizarCamposData() {
+            const tipo = tipoRelatorio.value;
+            const mostrarDatas = tipo !== "estoque";
+
+            camposData.forEach(function (campo) {
+                campo.closest(".campo-relatorio").style.opacity =
+                    mostrarDatas ? "1" : "0.5";
+
+                campo.disabled = !mostrarDatas;
+            });
+        }
+
+        tipoRelatorio.addEventListener("change", atualizarCamposData);
+        atualizarCamposData();
+
+    </script>
+
+</body>
+</html>

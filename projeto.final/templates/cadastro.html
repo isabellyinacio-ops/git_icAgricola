@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cadastro | IC Agrícola</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='cadastro.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- LADO ESQUERDO -->
+        <section class="left">
+
+            <div class="marca">
+                <div class="marca-icone">IC</div>
+
+                <span>INVENTORY CONTROL<br>AGRÍCOLA</span>
+            </div>
+
+            <div class="left-content">
+
+                <span class="subtitulo">FAÇA PARTE DO NOSSO SISTEMA</span>
+
+                <h1>BEM-VINDO(A)!</h1>
+
+                <h2>Comece a organizar seu estoque agrícola.</h2>
+
+                <p>
+                    Crie sua conta e tenha acesso a ferramentas
+                    para controlar seus produtos, acompanhar
+                    movimentações e gerenciar seu estoque.
+                </p>
+
+                <div class="destaque">
+                    <span class="destaque-icone">✓</span>
+                    <span>Crie sua conta e tenha seu estoque sempre organizado.</span>
+                </div>
+
+            </div>
+
+            <div class="left-footer">
+                Inventory Control Agrícola © 2026
+            </div>
+
+        </section>
+
+        <!-- LADO DIREITO -->
+        <section class="right">
+
+            <div class="form-container">
+
+                <div class="form-cabecalho">
+
+                    <span class="form-subtitulo">NOVO CADASTRO</span>
+
+                    <h2>Crie sua conta</h2>
+
+                    <p>
+                        Preencha os campos abaixo para começar.
+                    </p>
+
+                </div>
+
+                <!-- MENSAGENS DO FLASK -->
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        {% for categoria, mensagem in mensagens %}
+                            <div class="mensagem mensagem-{{ categoria }}">
+                                {{ mensagem }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% if erro %}
+                    <div class="mensagem mensagem-erro">
+                        {{ erro }}
+                    </div>
+                {% endif %}
+
+                <form action="{{ url_for('cadastrar') }}" method="POST">
+
+                    <div class="campo">
+
+                        <label for="usuario">Nome de usuário</label>
+
+                        <div class="input-box">
+                            <span class="icone">𐀪</span>
+
+                            <input
+                                type="text"
+                                id="usuario"
+                                name="usuario"
+                                placeholder="Digite seu nome de usuário"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="email">E-mail</label>
+
+                        <div class="input-box">
+                            <span class="icone">✉</span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Digite seu e-mail"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="senha">Senha</label>
+
+                        <div class="input-box">
+                            <span class="icone">🔒︎</span>
+
+                            <input
+                                type="password"
+                                id="senha"
+                                name="senha"
+                                placeholder="Crie uma senha"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="confirmacao">Confirmar senha</label>
+
+                        <div class="input-box">
+                            <span class="icone">ꗃ</span>
+
+                            <input
+                                type="password"
+                                id="confirmacao"
+                                name="confirmacao"
+                                placeholder="Digite novamente sua senha"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-main">
+                        CRIAR CONTA
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="bottom">
+
+                    <p>Já possui uma conta?</p>
+
+                    <a href="{{ url_for('login') }}">
+                        Fazer login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

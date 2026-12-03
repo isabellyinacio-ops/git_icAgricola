@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recuperar senha | IC Agrícola</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='esqueci_senha.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- LADO ESQUERDO -->
+        <section class="left">
+
+            <div class="marca">
+                <div class="marca-icone">IC</div>
+
+                <span>INVENTORY CONTROL<br>AGRÍCOLA</span>
+            </div>
+
+            <div class="left-content">
+
+                <span class="subtitulo">ESTAMOS AQUI PARA AJUDAR</span>
+
+                <h1>RECUPERE SUA CONTA!</h1>
+
+                <h2>Volte a ter acesso ao seu estoque.</h2>
+
+                <p>
+                    Não se preocupe! Com poucos passos,
+                    você poderá recuperar o acesso à sua conta
+                    e continuar gerenciando seus produtos.
+                </p>
+
+                <div class="destaque">
+                    <span class="destaque-icone">✓</span>
+                    <span>Seu acesso e suas informações continuam protegidos.</span>
+                </div>
+
+            </div>
+
+            <div class="left-footer">
+                Inventory Control Agrícola © 2026
+            </div>
+
+        </section>
+
+        <!-- LADO DIREITO -->
+        <section class="right">
+
+            <div class="form-container">
+
+                <div class="icone-recuperacao">
+                    ✉
+                </div>
+
+                <div class="form-cabecalho">
+
+                    <span class="form-subtitulo">RECUPERAÇÃO DE ACESSO</span>
+
+                    <h2>Esqueceu sua senha?</h2>
+
+                    <p>
+                        Informe o e-mail cadastrado no IC Agrícola.
+                        Se ele estiver registrado, enviaremos um link
+                        para redefinir sua senha.
+                    </p>
+
+                </div>
+
+                <!-- MENSAGENS DO FLASK -->
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        {% for categoria, mensagem in mensagens %}
+                            <div class="mensagem mensagem-{{ categoria }}">
+                                {{ mensagem }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form
+                    action="{{ url_for('enviar_link_recuperacao') }}"
+                    method="POST"
+                >
+
+                    <div class="campo">
+
+                        <label for="email">E-mail cadastrado</label>
+
+                        <div class="input-box">
+
+                            <span class="icone">✉</span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Digite seu e-mail"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn">
+                        ENVIAR LINK DE RECUPERAÇÃO
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <a href="{{ url_for('login') }}" class="voltar">
+                    <span>←</span> Voltar para o login
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
